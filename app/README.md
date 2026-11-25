@@ -25,3 +25,51 @@ npm run dev
 # or for the Tauri desktop window:
 npm run tauri dev
 ```
+
+## Raw data recorder (`#/record`)
+
+Records unprocessed device signals to disk so filters and algorithms can be tested offline on real data instead of the simulator.
+
+1. Start the bridge (`npm run bridge`) and the UI (`npm run dev`).
+2. Open **http://localhost:1420/#/record** (or click **● Recorder** in the header of the live monitor).
+3. Scan, **connect from this page** (it also enables motion / raw respiration streams), pick the situation
+   (sitting, sitting with stress, standing, lying, walking, movement, running, exercise or a custom label),
+   optionally set a duration and notes, press **Start recording**. Markers can be added to the timeline while recording
+   (e.g. "started running").
+
+Recording runs inside the bridge, so a closed or reloaded browser tab does not lose data. The session is finalized
+when you stop it, the duration elapses, the device disconnects, or the bridge shuts down.
+
+Sessions are saved to `app/recordings/<timestamp>_<label>/` (change with `npm run bridge -- --recordings-dir <path>`):
+
+| File | Columns |
+|---|---|
+| `meta.json` | label, notes, device/firmware, start/end, duration, stop reason, per-stream sample counts, ECG gaps and measured sample rate |
+| `ecg.csv` | `device_ts_ms, host_ts_ms, ecg_mV` (250 Hz, raw, unfiltered) |
+| `heart_rate.csv`, `rr.csv`, `respiration_rate.csv`, `skin_temperature.csv`, `steps.csv`, `signal_quality.csv` | `device_ts_ms, host_ts_ms, value` |
+| `accelerometer.csv`, `gyroscope.csv`, `magnetometer.csv`, `quaternion.csv`, `orientation.csv`, `respiration.csv`, `body_position.csv` | extended streams, only present if the firmware supports them |
+| `events.csv` | `host_ts_ms, kind, text`: start/stop, markers, wear state changes |
+
+Loading in Python:
+
+```python
+import pandas as pd
+ecg = pd.read_csv("recordings/20261125_103000_sitting/ecg.csv")
+fs = 250
+signal = ecg["ecg_mV"].to_numpy()
+```
+
+## Replay of recordings (`#/replay`)
+
+A separate page (purple theme, permanent **REPLAY · not live** badge and banner) that plays a saved session back
+as if it were streaming from the device: ECG, heart rate, RR, respiration rate, temperature, steps, signal quality,
+wear state and your markers. Open **http://localhost:1420/#/replay**, pick a recording, **Load**, **Play**.
+
+- Controls: play / pause / stop, seek bar (markers shown as ticks), speed 0.25× to 4×, loop.
+- The bridge reads the CSV files and sends the recorded samples with their original device timestamps, in the same
+  message format as live data, but wrapped in `replay_frame` messages. The live monitor and recorder pages ignore
+  those, so a replay can never show up as live data, and replays are never recorded.
+- Works without a device; only the bridge has to be running.
+- Motion / raw respiration streams are saved but not replayed (the monitor does not display them).
+
+Tests (no device needed): `python3 -m unittest discover -s bridge -p "test_*.py"`.

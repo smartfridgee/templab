@@ -8,6 +8,8 @@ interface ECGMonitorProps {
   signalQuality: number | null;
   wearState: WearState | null;
   isConnected: boolean;
+  /** Showing a replay of recorded data instead of the live device. Only changes labels. */
+  replay?: boolean;
 }
 
 type GainSetting = 'auto' | '10' | '20' | '5';
@@ -26,6 +28,7 @@ export const ECGMonitor: React.FC<ECGMonitorProps> = ({
   signalQuality,
   wearState,
   isConnected,
+  replay = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -216,7 +219,11 @@ export const ECGMonitor: React.FC<ECGMonitorProps> = ({
         ctx.fillStyle = '#94a3b8';
         ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillText(
-          connected
+          replay
+            ? connected
+              ? 'Replay — press play to stream the recorded ECG...'
+              : 'Replay — load a recording to see it here'
+            : connected
             ? 'Connected — waiting for ECG samples (place electrodes on chest)...'
             : 'ECG Lead I Standby — Connect an Aidlab / Aidmed One device or enable Demo Mode',
           24,
@@ -365,7 +372,7 @@ export const ECGMonitor: React.FC<ECGMonitorProps> = ({
   }, []);
 
   const contactBadge = (() => {
-    if (!isConnected) return { text: 'Lead I Offline', cls: 'inactive' };
+    if (!isConnected) return { text: replay ? 'No replay loaded' : 'Lead I Offline', cls: 'inactive' };
     switch (wearState) {
       case 'proper':
         return { text: 'Electrodes: Good Contact', cls: 'ok' };
@@ -378,6 +385,7 @@ export const ECGMonitor: React.FC<ECGMonitorProps> = ({
       case 'unsettled':
         return { text: 'Electrodes: Settling...', cls: 'warn' };
       default:
+        if (replay) return { text: isStreaming ? 'Replaying 250 Hz' : 'Replay paused', cls: isStreaming ? 'ok' : 'warn' };
         return { text: isStreaming ? 'Streaming 250 Hz' : 'Waiting for Signal', cls: isStreaming ? 'ok' : 'warn' };
     }
   })();
@@ -389,7 +397,9 @@ export const ECGMonitor: React.FC<ECGMonitorProps> = ({
       <div className="ecg-monitor-header">
         <div className="ecg-title-badge">
           <span className={`ecg-live-dot ${isStreaming && isConnected ? 'live' : ''}`} />
-          <span className="ecg-title">ECG Lead I • 250 Hz (Official Aidlab SDK)</span>
+          <span className="ecg-title">
+            {replay ? 'REPLAY • ECG Lead I • 250 Hz (recorded data)' : 'ECG Lead I • 250 Hz (Official Aidlab SDK)'}
+          </span>
           {sampleCount > 0 && (
             <span className="sample-counter-pill">{sampleCount.toLocaleString()} samples</span>
           )}
