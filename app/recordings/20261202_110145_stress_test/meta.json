@@ -1,0 +1,197 @@
+{
+  "collecting": [
+    "ECG",
+    "HEART_RATE",
+    "RR",
+    "RESPIRATION_RATE",
+    "SKIN_TEMPERATURE",
+    "STEPS",
+    "RESPIRATION",
+    "MOTION",
+    "ORIENTATION",
+    "BODY_POSITION"
+  ],
+  "device": {
+    "address": "b59b84f8-7a29-09f0-a397-f4184d41c5f1",
+    "firmwareRevision": "3.7.115",
+    "hardwareRevision": "2.3",
+    "manufacturer": "Aidlab",
+    "name": "Aidlab",
+    "serialNumber": "4A002D001250345033313620"
+  },
+  "durationS": 800.584,
+  "ecg": {
+    "gaps": 1,
+    "maxGapMs": 253,
+    "measuredSampleRateHz": 249.73,
+    "missingMs": 253,
+    "nominalSampleRateHz": 250,
+    "unit": "mV"
+  },
+  "endedAt": "2026-12-02T11:15:06.513+01:00",
+  "id": "20261202_110145_stress_test",
+  "label": "Stress Test",
+  "notes": "szymon_stress_test",
+  "requestedDurationS": null,
+  "schemaVersion": 1,
+  "startedAt": "2026-12-02T11:01:45.924+01:00",
+  "startedAtUnixMs": 1796205705924,
+  "status": "complete",
+  "stopReason": "user",
+  "streams": {
+    "accelerometer": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "ax",
+        "ay",
+        "az"
+      ],
+      "file": "accelerometer.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505625,
+      "samples": 45813
+    },
+    "body_position": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "position"
+      ],
+      "file": "body_position.csv",
+      "firstDeviceTsMs": 1796205727790,
+      "lastDeviceTsMs": 1796206504649,
+      "samples": 15
+    },
+    "ecg": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "ecg_mV"
+      ],
+      "file": "ecg.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505638,
+      "samples": 199888
+    },
+    "gyroscope": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "gx",
+        "gy",
+        "gz"
+      ],
+      "file": "gyroscope.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505625,
+      "samples": 45813
+    },
+    "heart_rate": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "bpm"
+      ],
+      "file": "heart_rate.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505393,
+      "samples": 1196
+    },
+    "magnetometer": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "mx",
+        "my",
+        "mz"
+      ],
+      "file": "magnetometer.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505625,
+      "samples": 45813
+    },
+    "orientation": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "roll",
+        "pitch",
+        "yaw"
+      ],
+      "file": "orientation.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505625,
+      "samples": 45813
+    },
+    "quaternion": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "qw",
+        "qx",
+        "qy",
+        "qz"
+      ],
+      "file": "quaternion.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505625,
+      "samples": 45813
+    },
+    "respiration": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "value"
+      ],
+      "file": "respiration.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505622,
+      "samples": 39977
+    },
+    "respiration_rate": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "breaths_per_min"
+      ],
+      "file": "respiration_rate.csv",
+      "firstDeviceTsMs": 1796205737468,
+      "lastDeviceTsMs": 1796206502912,
+      "samples": 101
+    },
+    "rr": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "rr_ms"
+      ],
+      "file": "rr.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505393,
+      "samples": 1198
+    },
+    "signal_quality": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "quality"
+      ],
+      "file": "signal_quality.csv",
+      "firstDeviceTsMs": 1796205705214,
+      "lastDeviceTsMs": 1796206505393,
+      "samples": 3224
+    },
+    "skin_temperature": {
+      "columns": [
+        "device_ts_ms",
+        "host_ts_ms",
+        "temp_C"
+      ],
+      "file": "skin_temperature.csv",
+      "firstDeviceTsMs": 1796205713896,
+      "lastDeviceTsMs": 1796206502664,
+      "samples": 80
+    }
+  }
+}
