@@ -223,7 +223,7 @@ export const RespirationCard: React.FC<RespirationCardProps> = ({
 
       <div className="card-body">
         <div className="metric-split">
-          <div>
+          <div className="metric-split-col resp-rate-col">
             <div className="metric-large">
               <span className="metric-value">
                 {isConnected && hasResp ? respirationRate : '--'}
@@ -233,7 +233,7 @@ export const RespirationCard: React.FC<RespirationCardProps> = ({
             <span className="sublabel">Respiration Rate</span>
           </div>
 
-          <div>
+          <div className="metric-split-col steps-col">
             <div className="metric-large">
               <span className="metric-value">
                 {isConnected && hasSteps ? steps.toLocaleString() : '--'}
