@@ -1,9 +1,10 @@
 [package]
 name = "app"
 version = "0.1.0"
-description = "A Tauri App"
+description = "Aidmed One / Aidlab Monitor (Tauri V2 + Official Native SDK)"
 authors = ["you"]
 edition = "2024"
+rust-version = "1.85"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -27,6 +28,7 @@ futures = "0.3.34"
 uuid = "1.29.3"
 tokio = { version = "1.54.1", features = ["sync", "time", "macros"] }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+dlopen2 = { version = "0.8.2", default-features = false }
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

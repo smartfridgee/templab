@@ -1,0 +1,91 @@
+/* Replay page: purple theme so it can't be confused with the live (blue) or recorder (red) pages. */
+.replay-page {
+  --accent-cyan: #a855f7;
+  --accent-blue: #a855f7;
+  --border-focus: #a855f7;
+}
+.replay-page .app-header {
+  border-bottom: 2px solid #a855f7;
+}
+.replay-logo {
+  color: #a855f7;
+}
+
+.replay-stripe {
+  background: repeating-linear-gradient(135deg, #a855f7 0 14px, #9333ea 14px 28px);
+  color: #fff;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  letter-spacing: 0.02em;
+}
+
+.replay-badge {
+  border: 1px solid #a855f7;
+  color: #a855f7;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.replay-badge.on {
+  background: #a855f7;
+  color: #fff;
+}
+.replay-badge.small {
+  padding: 0.15rem 0.6rem;
+}
+
+.btn-replay {
+  background: #a855f7;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-replay:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.replay-table tbody tr {
+  cursor: pointer;
+}
+.replay-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+.replay-table tbody tr.selected {
+  background: rgba(168, 85, 247, 0.15);
+}
+
+.replay-player {
+  border-color: #a855f7;
+}
+.replay-seek {
+  position: relative;
+  padding: 0.4rem 0;
+}
+.replay-seek input[type='range'] {
+  width: 100%;
+  accent-color: #a855f7;
+}
+.replay-marker {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 0.5rem;
+  background: var(--accent-amber);
+  pointer-events: auto;
+}
+.replay-controls {
+  align-items: center;
+}
+
+.replay-page .section-ecg .ecg-monitor-card {
+  border: 2px solid #a855f7;
+}

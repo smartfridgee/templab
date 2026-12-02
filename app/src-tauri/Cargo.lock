@@ -53,6 +53,7 @@ version = "0.1.0"
 dependencies = [
  "btleplug",
  "chrono",
+ "dlopen2",
  "futures",
  "serde",
  "serde_json",

@@ -30,6 +30,7 @@ import {
 } from './components/ParameterCard';
 import { TauriEnvironmentBanner } from './components/TauriEnvironmentBanner';
 import { BluetoothLogViewer } from './components/BluetoothLogViewer';
+import { NavTabs } from './components/NavTabs';
 import './App.css';
 
 const initialVitals: Vitals = {
@@ -298,6 +299,8 @@ function App() {
                 : 'Disconnected'}
             </span>
           </div>
+
+          <NavTabs current="monitor" />
 
           <div className="mode-toggle">
             <label className="toggle-label" title="Toggle synthetic 250 Hz ECG telemetry">

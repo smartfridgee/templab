@@ -259,6 +259,7 @@ unsafe impl Send for Core {}
 impl Core {
     /// `firmware_text` is the raw Device Information firmware string, e.g. "3.8.120".
     pub fn new(firmware_text: &str) -> Result<Self, String> {
+        ffi::ensure_loaded()?;
         let firmware = Firmware::parse(firmware_text)
             .ok_or_else(|| format!("Unrecognised firmware revision {firmware_text:?} (expected X.Y.Z)"))?;
         let normalized = format!("{}.{}.{}", firmware.0, firmware.1, firmware.2);

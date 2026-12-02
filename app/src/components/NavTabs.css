@@ -1,0 +1,29 @@
+.nav-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+}
+.nav-tab {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-sm);
+}
+.nav-tab:hover {
+  color: var(--text-primary);
+}
+.nav-tab.current {
+  background: var(--accent-blue);
+  color: #fff;
+}
+.nav-tab.replay.current {
+  background: #a855f7;
+}
+.nav-tab.record.current {
+  background: var(--accent-red);
+}

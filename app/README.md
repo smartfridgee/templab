@@ -29,16 +29,23 @@ React UI  <-- Tauri Channel (same JSON schema as the bridge) <-- session actor (
 | Vendored SDK binaries (MIT, from the official Apple SDK and Android AAR 2.9.1) | `src-tauri/vendor/aidlab/` |
 
 All three views (**Live Monitor**, **Recorder**, and **Replay**) work natively inside Tauri without Python.
-Supports firmware 3.6.0 and newer (protocol v3 and v4). Linked per target by `build.rs`
-(macOS and iOS static, Android shared). Windows/Linux binaries are not vendored yet.
+Supports firmware 3.6.0 and newer (protocol v3 and v4). Cross-platform Aidlab SDK binaries are vendored in
+`src-tauri/vendor/aidlab/` and wired automatically by `build.rs`:
+- **macOS / iOS**: static `libaidlab_sdk.a`
+- **Android**: shared `libaidlab_sdk.so` (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`)
+- **Windows (`x86_64`)**: `aidlabsdk.dll` loaded dynamically via `dlopen2` (bundled via `tauri.windows.conf.json`)
+- **Linux (`x86_64`, `aarch64`)**: `libaidlab_sdk.so` loaded dynamically via `dlopen2` (bundled via `tauri.linux.conf.json`)
+
+See the root [../README.md](../README.md) for full cross-platform prerequisites (macOS, Windows, Linux).
 
 ### Run
 
 ```bash
-source "$HOME/.cargo/env"        # once per shell, if cargo is not on PATH
-cd app && npm install
-npm run tauri dev                # desktop window, native BLE + Recorder + Replay
-cargo test --manifest-path src-tauri/Cargo.toml --lib   # SDK / recorder / replay tests, no device needed
+cd app
+npm install
+npm run tauri dev      # desktop window, native BLE + Recorder + Replay + HRV
+npm run test:rust      # SDK / recorder / replay tests, no device needed
+npm run test:hrv       # HRV math & Lomb-Scargle PSD tests, no device needed
 ```
 
 Add `?source=bridge` to the URL to force the Python bridge inside Tauri.
