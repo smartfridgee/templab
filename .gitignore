@@ -28,5 +28,4 @@ __pycache__/
 venv/
 
 # Raw biosignal recordings (local data)
-app/recordings/
-recordings/
+
