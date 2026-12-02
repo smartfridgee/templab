@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw recordings and Python bytecode
+recordings/
+__pycache__/
+*.pyc

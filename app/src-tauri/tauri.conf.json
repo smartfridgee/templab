@@ -12,9 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "app",
-        "width": 800,
-        "height": 600
+        "title": "Aidmed One Monitor",
+        "width": 1280,
+        "height": 900
       }
     ],
     "security": {

@@ -4,6 +4,8 @@ import { DEFAULT_BRIDGE_URL } from '../services/bridgeClient';
 interface BridgeStatusBannerProps {
   bridgeOnline: boolean;
   isDemoMode: boolean;
+  /** native = Rust engine inside the Tauri app, bridge = Python WebSocket bridge. */
+  source: 'native' | 'bridge';
 }
 
 const START_CMD = 'python3 bridge/aidlab_bridge.py';
@@ -11,6 +13,7 @@ const START_CMD = 'python3 bridge/aidlab_bridge.py';
 export const TauriEnvironmentBanner: React.FC<BridgeStatusBannerProps> = ({
   bridgeOnline,
   isDemoMode,
+  source,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -20,19 +23,6 @@ export const TauriEnvironmentBanner: React.FC<BridgeStatusBannerProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (bridgeOnline) {
-    return (
-      <div className="env-banner success">
-        <div className="env-banner-content">
-          <span className="env-badge chrome">Aidlab SDK Bridge Online</span>
-          <span className="env-text">
-            Connected to official native Aidlab C++ SDK bridge at <code>{DEFAULT_BRIDGE_URL}</code>. Ready to scan and stream 250 Hz ECG.
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   if (isDemoMode) {
     return (
       <div className="env-banner success">
@@ -40,6 +30,32 @@ export const TauriEnvironmentBanner: React.FC<BridgeStatusBannerProps> = ({
           <span className="env-badge chrome">Demo Simulator Active</span>
           <span className="env-text">
             Streaming synthetic 250 Hz PQRST ECG waveform with realistic baseline wander &amp; 50 Hz mains hum through the live DSP pipeline.
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (source === 'native') {
+    return (
+      <div className="env-banner success">
+        <div className="env-banner-content">
+          <span className="env-badge chrome">Native BLE Engine</span>
+          <span className="env-text">
+            Direct Bluetooth connection with the official Aidlab SDK core inside the app. No Python bridge needed.
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (bridgeOnline) {
+    return (
+      <div className="env-banner success">
+        <div className="env-banner-content">
+          <span className="env-badge chrome">Aidlab SDK Bridge Online</span>
+          <span className="env-text">
+            Connected to official native Aidlab C++ SDK bridge at <code>{DEFAULT_BRIDGE_URL}</code>. Ready to scan and stream 250 Hz ECG.
           </span>
         </div>
       </div>

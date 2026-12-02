@@ -324,7 +324,12 @@ class Bridge(DeviceDelegate):
         self.emit({"type": "heart_rate", "value": heart_rate})
 
     def did_receive_rr(self, device: Device, timestamp: int, rr: int) -> None:
+<<<<<<< Updated upstream
         self.emit({"type": "rr", "value": rr})
+=======
+        self.recorder.write("rr", int(timestamp), rr)
+        self.emit({"type": "rr", "value": rr, "t": int(timestamp)})
+>>>>>>> Stashed changes
 
     def did_receive_skin_temperature(self, device: Device, timestamp: int, value: float) -> None:
         self.emit({"type": "skin_temperature", "value": round(value, 2)})

@@ -134,7 +134,8 @@ export class EcgSimulator {
     while (this.beats.length > 1 && this.beats[1].t <= time) {
       this.beats.shift();
       const rrMs = Math.round(this.beats[0].rr * 1000);
-      emit({ type: 'rr', value: rrMs });
+      const beatTsMs = this.startWall + Math.round(this.beats[0].t * 1000);
+      emit({ type: 'rr', value: rrMs, t: beatTsMs });
       emit({ type: 'heart_rate', value: Math.round(60000 / rrMs) });
     }
   }

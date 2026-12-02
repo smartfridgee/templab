@@ -9,10 +9,18 @@ import {
   LogLevel,
   Vitals,
 } from './types/telemetry';
-import { bridgeClient } from './services/bridgeClient';
+import { telemetry, transportKind } from './services/telemetry';
 import { ecgBuffer } from './services/ecgBuffer';
 import { ecgSimulator } from './services/ecgSimulator';
+import {
+  HrvEngine,
+  emptySnapshot,
+  type HrvHistoryPoint,
+  type HrvSnapshot,
+  type HrvWindowSeconds,
+} from './services/hrv';
 import { ECGMonitor } from './components/ECGMonitor';
+import { HrvPanel } from './components/HrvPanel';
 import {
   HeartRateCard,
   TemperatureCard,
@@ -36,7 +44,7 @@ const initialVitals: Vitals = {
 };
 
 function App() {
-  const [bridgeOnline, setBridgeOnline] = useState<boolean>(bridgeClient.isOnline);
+  const [bridgeOnline, setBridgeOnline] = useState<boolean>(telemetry.isOnline);
   const [deviceState, setDeviceState] = useState<DeviceState>('idle');
   const [device, setDevice] = useState<BridgeDeviceInfo | null>(null);
   const [discovered, setDiscovered] = useState<DiscoveredDevice[]>([]);
@@ -45,9 +53,25 @@ function App() {
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [hrvWindow, setHrvWindow] = useState<HrvWindowSeconds>(60);
+  const [hrvSnapshot, setHrvSnapshot] = useState<HrvSnapshot>(() => emptySnapshot(60));
+  const [hrvHistory, setHrvHistory] = useState<readonly HrvHistoryPoint[]>([]);
 
+  const hrvEngineRef = useRef<HrvEngine>(new HrvEngine(60));
   const isDemoRef = useRef(isDemoMode);
   isDemoRef.current = isDemoMode;
+
+  const resetHrv = useCallback(() => {
+    hrvEngineRef.current.reset();
+    setHrvSnapshot(hrvEngineRef.current.getSnapshot());
+    setHrvHistory([]);
+  }, []);
+
+  const handleHrvWindowChange = useCallback((seconds: HrvWindowSeconds) => {
+    setHrvWindow(seconds);
+    const snap = hrvEngineRef.current.setWindowSeconds(seconds);
+    setHrvSnapshot(snap);
+  }, []);
 
   const appendLog = useCallback((level: LogLevel, message: string) => {
     const entry: LogEntry = {
@@ -67,9 +91,11 @@ function App() {
           setDevice(msg.device);
           if (msg.state === 'connected') {
             ecgBuffer.reset();
+            resetHrv();
             setLastUpdated(Date.now());
           } else if (msg.state === 'idle') {
             setVitals(initialVitals);
+            resetHrv();
           }
           break;
         }
@@ -91,13 +117,17 @@ function App() {
           setVitals((prev) => ({ ...prev, heartRate: msg.value }));
           setLastUpdated(Date.now());
           break;
-        case 'rr':
+        case 'rr': {
           setVitals((prev) => ({
             ...prev,
             rrIntervals: [...prev.rrIntervals.slice(-19), msg.value],
           }));
+          const snap = hrvEngineRef.current.push(msg.value, msg.t);
+          setHrvSnapshot(snap);
+          setHrvHistory([...hrvEngineRef.current.getHistory()]);
           setLastUpdated(Date.now());
           break;
+        }
         case 'skin_temperature':
           setVitals((prev) => ({ ...prev, skinTemperature: msg.value }));
           setLastUpdated(Date.now());
@@ -126,28 +156,28 @@ function App() {
           break;
       }
     },
-    [appendLog]
+    [appendLog, resetHrv]
   );
 
-  // Connect WebSocket client to local Python bridge
+  // Attach to the active telemetry transport (native Tauri BLE engine or Python WS bridge)
   useEffect(() => {
-    bridgeClient.start();
-    const offConn = bridgeClient.onConnection((online) => {
+    const offConn = telemetry.onConnection((online) => {
       setBridgeOnline(online);
       if (!online && !isDemoRef.current) {
         setDeviceState('idle');
         setDevice(null);
       }
     });
-    const offMsg = bridgeClient.onMessage((msg) => {
+    const offMsg = telemetry.onMessage((msg) => {
       if (!isDemoRef.current) {
         handleMessage(msg);
       }
     });
+    telemetry.start();
     return () => {
       offConn();
       offMsg();
-      bridgeClient.stop();
+      telemetry.stop();
       ecgSimulator.stop();
     };
   }, [handleMessage]);
@@ -157,7 +187,7 @@ function App() {
       ecgSimulator.stop();
       setIsDemoMode(false);
     }
-    bridgeClient.send({ type: 'scan' });
+    telemetry.send({ type: 'scan' });
   };
 
   const handleConnect = (address?: string) => {
@@ -168,8 +198,9 @@ function App() {
       setIsDemoMode(false);
     }
     ecgBuffer.reset();
+    resetHrv();
     setVitals(initialVitals);
-    bridgeClient.send({ type: 'connect', address: target });
+    telemetry.send({ type: 'connect', address: target });
   };
 
   const handleDisconnect = () => {
@@ -177,13 +208,15 @@ function App() {
       ecgSimulator.stop();
       setIsDemoMode(false);
       ecgBuffer.reset();
+      resetHrv();
       setVitals(initialVitals);
       setDeviceState('idle');
       setDevice(null);
       appendLog('info', 'Demo simulator stopped.');
     } else {
-      bridgeClient.send({ type: 'disconnect' });
+      telemetry.send({ type: 'disconnect' });
       ecgBuffer.reset();
+      resetHrv();
       setVitals(initialVitals);
     }
   };
@@ -193,15 +226,17 @@ function App() {
       ecgSimulator.stop();
       setIsDemoMode(false);
       ecgBuffer.reset();
+      resetHrv();
       setVitals(initialVitals);
       setDeviceState('idle');
       setDevice(null);
       appendLog('info', 'Demo mode disabled.');
     } else {
       if (deviceState === 'connected') {
-        bridgeClient.send({ type: 'disconnect' });
+        telemetry.send({ type: 'disconnect' });
       }
       ecgBuffer.reset();
+      resetHrv();
       setVitals(initialVitals);
       setIsDemoMode(true);
       ecgSimulator.start(handleMessage);
@@ -281,7 +316,7 @@ function App() {
 
       {/* Main Content Area */}
       <main className="app-main">
-        <TauriEnvironmentBanner bridgeOnline={bridgeOnline} isDemoMode={isDemoMode} />
+        <TauriEnvironmentBanner bridgeOnline={bridgeOnline} isDemoMode={isDemoMode} source={transportKind} />
 
         {/* Connection Control Bar */}
         <section className="controls-card">
@@ -420,6 +455,17 @@ function App() {
           />
         </section>
 
+        {/* Heart Rate Variability (HRV) Analysis */}
+        <section className="section-hrv">
+          <HrvPanel
+              snapshot={hrvSnapshot}
+              history={hrvHistory}
+              windowSeconds={hrvWindow}
+              onWindowChange={handleHrvWindowChange}
+              isConnected={isConnected}
+          />
+        </section>
+
         {/* Event / Bluetooth Logs */}
         <section className="section-logs">
           <BluetoothLogViewer logs={logs} onClear={() => setLogs([])} />
@@ -427,7 +473,12 @@ function App() {
       </main>
 
       <footer className="app-footer">
-        <p>Aidmed One Monitor • Powered by Official Aidlab Native SDK Bridge &amp; Tauri V2</p>
+        <p>
+          Aidmed One Monitor •{' '}
+          {transportKind === 'native'
+            ? 'Native BLE Engine (Official Aidlab SDK & Tauri V2)'
+            : 'Python SDK Bridge Mode • Tauri V2'}
+        </p>
       </footer>
     </div>
   );

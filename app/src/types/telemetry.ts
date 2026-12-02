@@ -58,7 +58,7 @@ export type BridgeMessage =
   | { type: 'devices'; devices: DiscoveredDevice[] }
   | { type: 'ecg'; fs: number; t: number[]; v: number[] } // t: unix ms, v: millivolts
   | { type: 'heart_rate'; value: number }
-  | { type: 'rr'; value: number }
+  | { type: 'rr'; value: number; t?: number }
   | { type: 'skin_temperature'; value: number }
   | { type: 'respiration_rate'; value: number }
   | { type: 'battery'; value: number }

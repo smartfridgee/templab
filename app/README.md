@@ -8,20 +8,50 @@ Aidlab and Aidmed One firmware (`>= 3.6`) transmit all biosignals over the `5136
 3. **RBJ Biquad Display Filter ([src/services/ecgFilter.ts](src/services/ecgFilter.ts))**: Primed 0.5 Hz high-pass (removes electrode DC offset & breathing wander), 50/60 Hz notch (removes powerline hum), and 40 Hz low-pass (monitor bandwidth).
 4. **Calibrated 60 FPS Canvas Monitor ([src/components/ECGMonitor.tsx](src/components/ECGMonitor.tsx))**: Renders standard 25 mm/s, 10 mm/mV ECG paper with a 1 mV calibration pulse, ICU Sweep (erase bar) and Strip-Chart Scroll modes.
 
-## Quick Start
+## Native engine (no Python)
 
-### 1. Install & Run the Python BLE Bridge
-```bash
-cd app
-python3 -m pip install -r bridge/requirements.txt
-npm run bridge
+Inside the Tauri app the whole Bluetooth path is native:
+
+```
+Aidlab / Aidmed One --BLE--> btleplug (Rust) --raw chunks--> official Aidlab SDK core (C ABI, vendored)
+                                                                     |
+React UI  <-- Tauri Channel (same JSON schema as the bridge) <-- session actor (src-tauri/src/session.rs)
 ```
 
-### 2. Run the Frontend / Tauri App
+| Part | File |
+|---|---|
+| SDK C ABI + safe wrapper (callbacks -> queues, frame queue) | `src-tauri/src/aidlab/{ffi,core}.rs` |
+| Scan / connect / device info / device time / collect / BLE + Replay actors | `src-tauri/src/session.rs` |
+| Native raw-signal CSV / `meta.json` recorder (compatible with Python/Pandas) | `src-tauri/src/recorder.rs` |
+| Native session replayer (play/pause/seek/speed/loop/markers) | `src-tauri/src/replay.rs` |
+| UI <-> engine message schema (identical to the Python bridge) | `src-tauri/src/messages.rs`, `src/types/telemetry.ts` |
+| Transport selection (native in Tauri, Python bridge in a browser) | `src/services/telemetry.ts` |
+| Vendored SDK binaries (MIT, from the official Apple SDK and Android AAR 2.9.1) | `src-tauri/vendor/aidlab/` |
+
+All three views (**Live Monitor**, **Recorder**, and **Replay**) work natively inside Tauri without Python.
+Supports firmware 3.6.0 and newer (protocol v3 and v4). Linked per target by `build.rs`
+(macOS and iOS static, Android shared). Windows/Linux binaries are not vendored yet.
+
+### Run
+
 ```bash
-cd app
-npm install
-npm run dev
-# or for the Tauri desktop window:
-npm run tauri dev
+source "$HOME/.cargo/env"        # once per shell, if cargo is not on PATH
+cd app && npm install
+npm run tauri dev                # desktop window, native BLE + Recorder + Replay
+cargo test --manifest-path src-tauri/Cargo.toml --lib   # SDK / recorder / replay tests, no device needed
+```
+
+Add `?source=bridge` to the URL to force the Python bridge inside Tauri.
+macOS asks for Bluetooth permission on the first scan.
+
+## Python bridge (optional: browser-only dev mode)
+
+If you prefer running the UI in a regular browser (`npm run dev` on `http://localhost:1420`) instead of
+the Tauri window, you can still use `bridge/aidlab_bridge.py`. Both engines share the exact same
+`app/recordings/` folder and CSV/`meta.json` format.
+
+```bash
+python3 -m pip install -r bridge/requirements.txt
+npm run bridge          # ws://127.0.0.1:8765
+npm run dev             # browser: http://localhost:1420
 ```
